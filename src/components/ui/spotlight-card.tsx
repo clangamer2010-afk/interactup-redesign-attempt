@@ -1,9 +1,7 @@
-"use client";
-
 import React, { useEffect, useRef, ReactNode } from 'react';
 
 interface GlowCardProps {
-  children?: ReactNode;
+  children: ReactNode;
   className?: string;
   glowColor?: 'blue' | 'purple' | 'green' | 'red' | 'orange';
   size?: 'sm' | 'md' | 'lg';
@@ -65,7 +63,8 @@ const GlowCard: React.FC<GlowCardProps> = ({
   };
 
   const getInlineStyles = () => {
-    const baseStyles: React.CSSProperties & Record<`--${string}`, string | number> = {
+    // Typed so the CSS custom properties and the optional width/height below are allowed.
+    const baseStyles: React.CSSProperties & Record<string, string | number> = {
       '--base': base,
       '--spread': spread,
       '--radius': '14',

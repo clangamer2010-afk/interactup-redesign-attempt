@@ -1,6 +1,8 @@
 "use client";
+
 // Warp Carousel by Louis Studios.
 // 140+ more hand-made React components at https://studios.lou15.com/?ref=21st-code
+
 import * as React from "react";
 
 /** The small graphic under each numeral. */
@@ -118,10 +120,12 @@ export const WARP_CAROUSEL_CARDS: WarpCard[] = [
 /* Geometry: measured from the reference and fitted frame by frame.    */
 /* Stage units: the stage is 720 units wide; a card is 256 by 320.     */
 /* ------------------------------------------------------------------ */
+
 const CW = 256;
 const CH = 320;
 const CR = 10;
 const FOCAL = 734.103;
+
 const G = {
   qA: 0.46401,
   XLA: 165.774,
@@ -142,6 +146,7 @@ const G = {
   bPL: 1.00920,
   qPL: 1.07139,
 };
+
 type Pose = [number, number, number];
 
 /** Pose of a card at ring offset q (0 front, +1 right, -1 left): centre x, depth behind the front plane, yaw. */
@@ -197,6 +202,7 @@ const TB = [0, 0.02175, 0.12069, 0.22549, 0.35493, 0.43254, 0.51436, 0.5952, 0.6
 const DRIFT = 0.06511; // the ring keeps creeping past rest by this much before the next spin
 const REST_PHASE = 81.828; // where reference frame 1 sits inside a step, in frames
 const STEP_FRAMES = 110;
+
 const SLOPES = (() => {
   const n = TK.length;
   const h = TK.slice(1).map((x, i) => x - TK[i]);
@@ -252,6 +258,7 @@ function autoplayProgress(t: number, start: number, step: number, interval: numb
 /* ------------------------------------------------------------------ */
 /* Colour helpers                                                      */
 /* ------------------------------------------------------------------ */
+
 function parseColor(c: string, fallback: [number, number, number] = [0, 0, 0]): [number, number, number] { // ls:keep
   const s = (c || "").trim();
   let m = /^#([0-9a-f]{3,8})$/i.exec(s);
@@ -279,6 +286,7 @@ function parseColor(c: string, fallback: [number, number, number] = [0, 0, 0]): 
   }
   return fallback;
 }
+
 function rgba(c: [number, number, number], a: number) {
   return `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${a})`;
 }
@@ -286,6 +294,7 @@ function rgba(c: [number, number, number], a: number) {
 /* ------------------------------------------------------------------ */
 /* Card painter                                                        */
 /* ------------------------------------------------------------------ */
+
 function bspline(t: number, out: number[]) {
   const it = 1 - t;
   out[0] = (it * it * it) / 6;
@@ -389,6 +398,7 @@ function paintCard(cv: HTMLCanvasElement, card: WarpCard, family: string) {
   paintMesh(ctx, w, h, card.mesh);
   ctx.setTransform(k, 0, 0, k, 0, 0);
   ctx.textBaseline = "alphabetic";
+
   const white: [number, number, number] = [255, 255, 255];
   const accent = parseColor(card.accent || "#ffffff");
 
@@ -593,6 +603,7 @@ function glowShape(pose: Pose): [number, number, number] {
 /* ------------------------------------------------------------------ */
 /* WebGL renderer                                                      */
 /* ------------------------------------------------------------------ */
+
 const VERT = `#version 300 es
 in vec2 aPos;
 void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`;
@@ -610,10 +621,12 @@ uniform vec3 uBg;
 uniform float uWarp;
 uniform float uMix;
 out vec4 outColor;
+
 const float F = ${FOCAL.toFixed(2)};
 const float CW = ${CW.toFixed(1)};
 const float CH = ${CH.toFixed(1)};
 const float CR = ${CR.toFixed(1)};
+
 // horizontal lens: output |u| -> source |u|. Past the start of the flare the slope collapses and then
 // turns back, so the outer flare is a hugely stretched (and folded) strip of the card just past |u| = 232
 float lensH(float a){
@@ -634,10 +647,12 @@ float lensS(float a){
   float t = clamp((a - 262.0) / 93.0, 0.0, 2.0);
   return 1.0 + uWarp * (0.42 * pow(t, 1.5) + 0.045 * smoothstep(320.0, 360.0, a));
 }
+
 float sdRound(vec2 p, vec2 b, float r){
   vec2 q = abs(p) - b + r;
   return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
 }
+
 // premultiplied colour of one card along a source ray
 vec4 shadeCard(vec4 pose, vec2 ps, float fx, float fy, out float depth){
   depth = 1e9;
@@ -668,6 +683,7 @@ vec4 shadeCard(vec4 pose, vec2 ps, float fx, float fy, out float depth){
   depth = t;
   return vec4(tex.rgb, 1.0) * cov;
 }
+
 vec4 scene(vec2 ps, float fx, float fy, int base){
   vec4 col[4];
   float dep[4];
@@ -683,6 +699,7 @@ vec4 scene(vec2 ps, float fx, float fy, int base){
   for (int i = 0; i < 4; i++) acc += (1.0 - acc.a) * col[i];
   return acc;
 }
+
 // the top and bottom glows: every card that faces the viewer lays one whole soft ellipse of its glow
 // colour (centre, half width and strength come from glowShape on the CPU), so during a turn the bands
 // slide, narrow and cross-fade colour but are never cut off
@@ -703,6 +720,7 @@ vec4 glowAt(vec2 pu, float halfH, int base){
   }
   return sum;
 }
+
 vec3 stage(vec2 pu, float halfH, int base){
   vec4 g = glowAt(pu, halfH, base);
   if (g.a <= 0.0) return uBg;
@@ -710,6 +728,7 @@ vec3 stage(vec2 pu, float halfH, int base){
   vec3 drop = uBg - g.rgb / g.a;
   return uBg - drop * pow(vec3(I), vec3(0.8, 1.6, 1.0)); // ls:keep (per-channel falloff exponents, not a colour)
 }
+
 vec3 render(vec2 pu, float halfH, int base){
   // stages wider than 5:4 simply run the outermost flare column on to the edge
   float au = min(abs(pu.x), 360.0);
@@ -744,6 +763,7 @@ vec3 render(vec2 pu, float halfH, int base){
   }
   return acc;
 }
+
 void main(){
   vec2 fc = gl_FragCoord.xy;
   vec2 pu = (fc - 0.5 * uRes) / uUnit;
@@ -823,6 +843,7 @@ function uploadCards(st: GLState, canvases: HTMLCanvasElement[]) {
 /* ------------------------------------------------------------------ */
 /* Canvas 2D fallback: per-strip affine approximation, no lens blur.   */
 /* ------------------------------------------------------------------ */
+
 function drawFallback(
   ctx: CanvasRenderingContext2D,
   w: number,
@@ -935,6 +956,7 @@ function drawFallback(
 /* ------------------------------------------------------------------ */
 /* Component                                                           */
 /* ------------------------------------------------------------------ */
+
 function usePrefersReducedMotion() {
   const [reduced, setReduced] = React.useState(false);
   React.useEffect(() => {
@@ -1028,7 +1050,6 @@ export function WarpCarousel({
     visible: true,
     hiddenAt: 0,
   });
-
   const props = React.useRef({ onIndexChange, controlled, autoplay, gap, stepN, seconds, reduced, realCount });
   props.current = { onIndexChange, controlled, autoplay, gap, stepN, seconds, reduced, realCount };
   const handles = React.useRef<{ kick: () => void; draw: () => void }>({ kick: () => {}, draw: () => {} });
@@ -1072,13 +1093,16 @@ export function WarpCarousel({
     const wrap = wrapRef.current;
     const canvas = canvasRef.current;
     if (!wrap || !canvas) return;
+
     let gls: GLState | null = createGL(canvas);
     let ctx2d: CanvasRenderingContext2D | null = null;
     if (!gls) ctx2d = canvas.getContext("2d");
+
     let cardCanvases: HTMLCanvasElement[] = [];
     let texW = 0;
     let raf = 0;
     let disposed = false;
+
     const bg = parseColor(background, [240, 240, 240]);
     const glowOverride = glow ? parseColor(glow) : null;
     const glowCols = list.map((c) => (glowOverride ? glowOverride : parseColor(c.glow || "#7fd0f0")));
@@ -1119,6 +1143,7 @@ export function WarpCarousel({
     };
 
     const L = live.current;
+
     const progressAt = (now: number) => {
       const p = props.current;
       if (p.seconds !== undefined) {
@@ -1298,6 +1323,7 @@ export function WarpCarousel({
 
     draw(t0);
     kick();
+
     return () => {
       disposed = true;
       if (raf) cancelAnimationFrame(raf);
@@ -1321,6 +1347,7 @@ export function WarpCarousel({
   }, [seconds, autoplay, reduced]);
 
   /* ---------------- interaction ---------------- */
+
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (seconds !== undefined || e.button > 0) return;
     const L = live.current;
@@ -1383,6 +1410,7 @@ export function WarpCarousel({
   };
 
   const front = list[mod(current, N)];
+
   return (
     <div
       ref={wrapRef}

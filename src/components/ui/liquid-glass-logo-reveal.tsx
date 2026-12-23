@@ -276,6 +276,7 @@ uniform sampler2D uSdf;    // signed distance, texture units, + outside
 uniform sampler2D uCol;    // premultiplied colour, mipmapped
 uniform float uTexSize;
 uniform float uBoxFrac;
+
 uniform float uPlateScale; // plate size relative to the tile
 uniform float uShapeN;     // superellipse exponent: 2 = circle
 uniform float uCornerN;    // final exponent, used by the ghost
@@ -297,6 +298,7 @@ uniform float uGhost;
 uniform float uRipR;       // ripple radius, plate sizes
 uniform float uRipA;
 uniform float uBare;       // 1 once the logo may show without glass (the ending)
+
 uniform float uReach;      // the rim band's full width, plate units
 uniform float uCornerPull; // how much harder the corners pull than the sides
 uniform float uStreak;     // how far a corner smears content along the rim, in band widths
@@ -324,6 +326,7 @@ uniform float uKeep;       // 1 = the glass settles into a flat plate instead of
 uniform float uSheen;      // strength of the light band crossing the face
 uniform float uSweep;      // where that band is, plate sizes along its diagonal
 uniform float uLightAng;   // how far the rim light has turned, radians
+
 uniform vec3 uBg;
 uniform vec3 uPlateCol;
 uniform vec3 uLogoCol;
@@ -415,6 +418,7 @@ void main() {
   float pinchPart = uPinch * min(g * g, 1.0) * diag * diag * tilt;
   float dome = uDome * (1.0 - min(g * g, 1.0)) + pinchPart;
   vec2 dirOut = normalize(mix(nOut, p / max(length(p), 1e-4), 0.2));
+
   // Rounded corners curve both ways, so they draw content in from deeper than the sides.
   float cornerness = max(smoothstep(0.1, 0.9, 4.0 * nOut.x * nOut.x * nOut.y * nOut.y), smoothstep(0.15, 0.75, diag));
   float offMul = 1.0 + 0.4 * max(uCornerPull - 1.0, 0.0) * tilt * cornerness * uCornerOn;
@@ -452,7 +456,6 @@ void main() {
 
   vec3 col = bg;
   float soft = px + uBlur * 0.8 + 0.06 * uDissolve * (1.0 - uKeep) * uPlateScale;
-
   if (sd < soft) {
     // Lighting surface: a superellipse quarter, flat toward the face and steep at the rim.
     float y1 = 1.0 - x;
@@ -498,7 +501,6 @@ void main() {
     vec3 trans = acc / wsum;
     float tl = dot(trans, vec3(0.2126, 0.7152, 0.0722));
     trans = clamp(tl + (trans - tl) * (1.0 + uVivid * uOptics), 0.0, 1.0);
-
     // A young droplet is milky; the haze only ever lightens.
     float hazeLum = dot(trans, vec3(0.2126, 0.7152, 0.0722));
     float hazeGate = mix(1.0 - smoothstep(0.25, 0.75, hazeLum), smoothstep(0.25, 0.75, hazeLum), uLightGlass);
@@ -606,6 +608,7 @@ function createRenderer(canvas: HTMLCanvasElement) {
     gl!.pixelStorei(gl!.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
     gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.R16F, TEX, TEX, 0, gl!.RED, gl!.FLOAT, logo.sdf)
     params(gl!.LINEAR)
+
     gl!.activeTexture(gl!.TEXTURE1)
     gl!.bindTexture(gl!.TEXTURE_2D, colTex)
     gl!.pixelStorei(gl!.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
@@ -647,7 +650,6 @@ function createRenderer(canvas: HTMLCanvasElement) {
 
 const TAIL = 1.1 // from the glass letting go to everything at rest, seconds
 const OUTRO = 0.5 // loop only: the logo blurs away before the next reveal
-
 const endOf = (P: Settings) => P.present + TAIL
 
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
@@ -681,7 +683,6 @@ function spring(t: number, response: number, damping: number) {
 }
 
 const reachCache = new Map<string, number>()
-
 function timeToReach(level: number, response: number, damping: number) {
   const key = `${level}/${response}/${damping}`
   let t = reachCache.get(key)
@@ -724,6 +725,7 @@ function frameAt(T: number, P: Settings, outro = 0) {
   const bandW = mix(P.bevelWidth, Math.max(P.bevelWidth, 0.4), drop)
   const plateScale = mix(P.startSize, 1, grow) * (1 + drift) * (1 + 0.14 * release * (1 - keep)) * (1 - keep * (0.03 * release + 0.06 * outro))
   const bg = hexToRgb(P.background)
+
   return {
     uPlateScale: plateScale,
     uShapeN: mix(2, P.corner, morph),
@@ -944,6 +946,7 @@ function startEngine(
   canvas.setAttribute("aria-hidden", "true")
   canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"
   wrap.appendChild(canvas)
+
   let renderer: ReturnType<typeof createRenderer> = null
   try {
     renderer = createRenderer(canvas)
@@ -973,6 +976,7 @@ function startEngine(
     last = now
     const { settings: P, loop, speed, time: fixed } = live.current
     const end = endOf(P)
+
     if (fixed !== undefined) {
       // Past the end, the frozen time runs on through the loop pause and the blur-out.
       playing = false
@@ -1001,6 +1005,7 @@ function startEngine(
         dirty = true
       }
     }
+
     if (dirty && logo && renderer && !lost) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       const cw = canvas.clientWidth
@@ -1015,6 +1020,7 @@ function startEngine(
       renderer.render(frameAt(Math.min(time, end), P, outro), w, h, tile * dpr)
       dirty = false
     }
+
     if (visible && playing && logo && !lost) raf = requestAnimationFrame(tick)
   }
 
@@ -1122,8 +1128,9 @@ export function GlassReveal21st({ tuning, ...props }: GlassReveal21stProps) {
   )
 }
 
-// Exported so the site can pass InteractUp's own mark through the `logo` prop.
-export { GlassIconReveal }
-export type { GlassIconRevealProps }
-
 export default GlassReveal21st
+
+// Added for this project: the engine above is generic, so it is exported as well so the page can
+// reveal its own mark rather than the 21st.dev one. Nothing above this line was changed.
+export { GlassIconReveal }
+export type { GlassIconRevealProps, GlassTuning }
