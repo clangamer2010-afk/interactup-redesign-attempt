@@ -1,0 +1,133 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+
+/* The accent is a stage-light gel. Changing who you are swaps the gel for the whole site. */
+@property --gel {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #d63a12;
+}
+
+:root {
+  --gel: #d63a12;
+  --background: #e9e9eb; /* same grey the glass and the carousel paint, so they have no edges */
+  --foreground: #141417;
+  --card: #f8f8f9;
+  --card-foreground: #141417;
+  --popover: #f8f8f9;
+  --popover-foreground: #141417;
+  --primary: var(--gel);
+  --primary-foreground: #ffffff;
+  --secondary: #dcdce0;
+  --secondary-foreground: #141417;
+  --muted: #dcdce0;
+  --muted-foreground: #55555e;
+  --accent: #dcdce0;
+  --accent-foreground: #141417;
+  --destructive: #b42318;
+  --border: #c9c9cf;
+  --input: #8a8a94;
+  --ring: #141417;
+  --stage: #141417;
+  --radius: 14px;
+  transition: --gel 500ms ease;
+}
+:root[data-gel="college"] { --gel: #0a6e48; }
+:root[data-gel="company"] { --gel: #1d45e0; }
+:root[data-gel="founder"] { --gel: #b3186d; }
+
+@theme inline {
+  --font-sans: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
+  --color-gel: var(--gel);
+  --color-stage: var(--stage);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-lg: var(--radius);
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, summary, select, [role="button"] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+  .on-stage :focus-visible, .on-gel :focus-visible { outline-color: #fff; }
+  ::selection { background: var(--gel); color: #fff; }
+  dialog { margin: auto; }
+  dialog::backdrop { background: rgb(20 20 23 / 0.6); }
+}
+
+@layer components {
+  .wrap { width: 100%; max-width: 84rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 3.5rem); }
+
+  /* Quiet to loud: the same typeface, at different volumes */
+  .loud { font-weight: 800; font-stretch: 118%; letter-spacing: -0.035em; line-height: 0.98; }
+  .firm { font-weight: 700; font-stretch: 108%; letter-spacing: -0.018em; line-height: 1.15; }
+
+  /* Buttons are speech bubbles, like the two in the logo */
+  .bubble {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+    min-height: 3.25rem; padding: 0.7rem 1.4rem;
+    border-radius: 1.6rem 1.6rem 1.6rem 0.25rem;
+    font-weight: 650; line-height: 1.2; text-align: center;
+    transition: border-radius 220ms ease, background-color 220ms ease, color 220ms ease;
+  }
+  .bubble:hover:not(:disabled) { border-radius: 1.6rem 1.6rem 0.25rem 1.6rem; }
+  .bubble:disabled { opacity: 0.55; }
+  .bubble-gel { background: var(--gel); color: #fff; }
+  .bubble-ink { background: var(--foreground); color: #fff; }
+  .bubble-paper { background: #fff; color: var(--foreground); }
+  .bubble-line { box-shadow: inset 0 0 0 2px currentColor; }
+
+  .field {
+    width: 100%; min-height: 3rem; padding: 0.65rem 0.9rem;
+    border: 1.5px solid var(--input); border-radius: 10px;
+    background: #fff; color: var(--foreground); font: inherit;
+  }
+  .field::placeholder { color: #6b6b75; }
+  .field:focus-visible { outline-offset: 0; }
+
+  .link { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.22em; text-decoration-color: var(--gel); }
+  .link:hover { color: var(--gel); }
+}
+
+/* Hero: each line of the sentence arrives louder than the last */
+@keyframes speak-up {
+  from { font-weight: 200; font-stretch: 62%; }
+}
+.speak-up { animation: speak-up 1100ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+@keyframes pop { from { transform: translateY(0.5rem); opacity: 0; } }
+.pop { animation: pop 380ms ease both; }
+
+input[type="range"] { accent-color: var(--gel); width: 100%; height: 2.25rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
