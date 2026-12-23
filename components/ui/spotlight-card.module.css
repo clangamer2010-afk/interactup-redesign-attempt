@@ -1,0 +1,44 @@
+.card {
+  --tint: hsl(var(--base) 100% 70%);
+  --secondary-tint: hsl(calc(var(--base) + var(--spread) * .18) 100% 72%);
+  --edge: 2px;
+  background: rgb(153 153 153 / .12);
+  border: var(--edge) solid rgb(187 197 242 / .18);
+  isolation: isolate;
+  touch-action: pan-y;
+}
+.card:focus-within { border-color: var(--tint) }
+
+/* Static gradient textures slide inside the card and a masked two-pixel edge. */
+.surface, .rim {
+  position: absolute;
+  inset: calc(-1 * var(--edge));
+  border-radius: inherit;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity .18s ease-out;
+}
+.surface { z-index: -1 }
+.rim {
+  padding: var(--edge);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+.surface > span, .rim > span {
+  position: absolute;
+  left: -175px;
+  top: -175px;
+  width: 350px;
+  height: 350px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 0%, var(--tint) 28%, var(--secondary-tint) 52%, transparent 100%);
+}
+.surface > span { opacity: .17 }
+@media (any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .card:hover > .surface, .card:hover > .rim { opacity: 1 }
+  .card:hover > .surface > span, .card:hover > .rim > span { will-change: transform }
+}
+@media (prefers-reduced-motion:reduce) {
+  .card:hover { border-color: var(--tint) }
+}
